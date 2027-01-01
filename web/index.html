@@ -98,7 +98,7 @@
     <button class="nav-item" data-page="queue"><span class="nav-circle">♫</span><span>Queue</span></button>
     <button class="nav-item" data-page="library"><span class="nav-circle">♡</span><span>Library</span></button>
   </nav>
-  <script>window.SUZU_API_BASE = location.port === "8080" && ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:8787" : "";</script>
+  <script>window.SUZU_API_BASE = location.port === "8080" && ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:8787" : location.hostname.endsWith(".pages.dev") ? "https://suzu-oir7.onrender.com" : "";</script>
   <script src="./app.js"></script>
 </body>
 </html>
