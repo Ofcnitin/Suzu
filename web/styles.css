@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap');
 :root{--bg:#fdeef2;--ink:#33232a;--mut:#93848a;--pink:#ee4f80;--soft:#fbd5e0;--nav:68px;--mini:68px}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
@@ -57,4 +58,5 @@ body:has(.quote):has(#video:not(.show)){padding-bottom:calc(var(--nav) + var(--m
 .gap{color:#ff9ab9}.lyric-line.active .gap{display:inline-block;animation:bob 1s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.lyric-line{transition:none;transform:none;filter:none}.gap{animation:none!important}}
+.logo{font-family:Pacifico,cursive;font-weight:400;line-height:1.5}.logo span{font-family:system-ui,sans-serif;font-size:30px}
 body:not(.full) #video{transform:scale(.55);transform-origin:bottom right;border-radius:32px}
