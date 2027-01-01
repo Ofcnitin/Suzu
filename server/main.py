@@ -16,7 +16,7 @@ from ytmusicapi import YTMusic
 
 from guard import RateLimiter, TTLCache, client_ip
 
-app = FastAPI(title="Suzu API", version="0.4.0")
+app = FastAPI(title="Suzu API", version="0.5.0")
 _origins = [x.strip() for x in os.getenv("SUZU_ALLOWED_ORIGINS", "http://127.0.0.1:8080,http://localhost:8080").split(",") if x.strip()]
 limiter = RateLimiter(int(os.getenv("SUZU_RATE_LIMIT", "60")))
 cache = TTLCache(ttl=600)
@@ -209,6 +209,20 @@ def _best_match(matches: Any, track: str, artist: str, duration: int | None) -> 
     return good[0] if good else None
 
 
+@app.get("/api/radio")
+@cache.wrap
+def radio(video_id: str = Query(..., min_length=1, max_length=32)):
+    """Songs similar to the given one, from the YouTube Music radio."""
+    try:
+        data = client().get_watch_playlist(videoId=video_id, radio=True, limit=25)
+        tracks = [normalise_song({**t, "thumbnails": t.get("thumbnail"), "duration": t.get("length")}) for t in data.get("tracks", []) if isinstance(t, dict) and t.get("videoId") != video_id]
+        return {"results": [x for x in tracks if x]}
+    except HTTPException: raise
+    except Exception as exc:
+        log.exception("Radio lookup failed")
+        raise HTTPException(status_code=502, detail=f"Radio lookup failed: {type(exc).__name__}") from exc
+
+
 @app.get("/api/lyrics")
 async def lyrics(track_name: str = Query(min_length=1, max_length=200), artist_name: str = Query(min_length=1, max_length=200), album_name: str | None = Query(default=None, max_length=200), duration: int | None = Query(default=None, ge=1, le=3600), video_id: str | None = Query(default=None, max_length=32)) -> dict[str, Any]:
     """InkMusic-inspired provider chain: Better Lyrics TTML, Kugou LRC, then LRCLIB."""
@@ -216,7 +230,7 @@ async def lyrics(track_name: str = Query(min_length=1, max_length=200), artist_n
     if found := cache.get(cache_key): return found
     params: dict[str, str] = {"s": track_name, "a": artist_name, "al": album_name or "", "d": str(duration or 0)}
     if video_id: params["videoId"] = video_id
-    headers = {"User-Agent": "Suzu Music/0.4.0 (https://github.com/suzu-music)"}
+    headers = {"User-Agent": "Suzu Music/0.5.0 (https://github.com/suzu-music)"}
     async with httpx.AsyncClient(timeout=httpx.Timeout(12, connect=5), headers=headers) as session:
         # Better Lyrics returns syllable/word-timed TTML on cache hits; uncached misses may require a key.
         for endpoint, fmt in [("https://api.betterlyrics.org/getLyrics", "ttml"), ("https://api.betterlyrics.org/kugou/getLyrics", "lrc")]:
