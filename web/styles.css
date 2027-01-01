@@ -35,3 +35,4 @@ dialog{border:0;border-radius:26px 26px 0 0;padding:18px;width:min(100%,600px);m
 dialog button{display:block;width:100%;text-align:left;padding:13px 6px}
 #toast{position:fixed;z-index:20;top:14px;left:50%;translate:-50%;background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;opacity:0;pointer-events:none;white-space:nowrap}#toast.show{opacity:1}
 .card{-webkit-touch-callout:none;user-select:none}.card img{pointer-events:none}.cards{scrollbar-width:none}.cards::-webkit-scrollbar{display:none}
+body:not(.full) #video{transform:scale(.55);transform-origin:bottom right;border-radius:32px}
