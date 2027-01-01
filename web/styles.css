@@ -41,4 +41,9 @@ dialog button{display:block;width:100%;text-align:left;padding:13px 6px}
 .quote blockquote{font:italic 500 27px/1.35 'Cormorant Garamond',Georgia,serif;max-width:320px;text-wrap:balance}
 .quote figcaption{font-size:13px;letter-spacing:.25em;text-transform:uppercase;color:var(--mut)}
 body:has(.quote):has(#video:not(.show)){padding-bottom:calc(var(--nav) + var(--mini) + 16px)}
+#cover{position:absolute;inset:0;width:100%;height:100%;padding:0;background:#000}
+#cover img{width:100%;height:100%;object-fit:cover}
+#cover span{position:absolute;left:50%;bottom:10px;translate:-50%;white-space:nowrap;padding:4px 12px;border-radius:99px;background:#0009;color:#fff;font-size:12px}
+#recover{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:#000a;color:#fff;display:none}
+#video.reveal #cover{display:none}#video.reveal #recover{display:block}
 body:not(.full) #video{transform:scale(.55);transform-origin:bottom right;border-radius:32px}

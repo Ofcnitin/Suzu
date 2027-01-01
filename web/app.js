@@ -25,6 +25,14 @@
  const go=r=>{if(route()===r)draw();else location.hash=r};
  const current=()=>S.queue[S.current];
 
+ // Artwork sits over the player; a tap shows the video, and each new song starts covered again.
+ const cover=document.createElement('button'),recover=document.createElement('button');
+ cover.id='cover';cover.setAttribute('aria-label','Show video');cover.innerHTML='<img alt=""><span>Tap for video</span>';
+ recover.id='recover';recover.setAttribute('aria-label','Show artwork');recover.textContent='✕';
+ cover.onclick=()=>$('video').classList.add('reveal');recover.onclick=()=>$('video').classList.remove('reveal');
+ $('video').append(cover,recover);
+ function paintCover(t){if(!t||cover.dataset.id===t.videoId)return;cover.dataset.id=t.videoId;const i=cover.querySelector('img');i.style.visibility='';i.onerror=()=>i.style.visibility='hidden';i.src=big(t.thumbnail);$('video').classList.remove('reveal')}
+
  function loadPlayer(){if(S.player)return;if(window.YT?.Player){createPlayer();return}window.onYouTubeIframeAPIReady=createPlayer;if(!document.querySelector('[data-yt-api]')){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.dataset.ytApi='1';s.onerror=()=>{s.remove();toast('Player could not load. Press play to retry.')};document.head.append(s)}}
  function createPlayer(){const t=current();if(S.player||!t)return;const id=t.videoId;S.player=new YT.Player('youtube-player',{height:'200',width:'200',videoId:id,playerVars:{playsinline:1,rel:0,controls:0,disablekb:1,fs:0,iv_load_policy:3},events:{onReady:e=>{S.ready=true;const c=current();if(!c)return;if(c.videoId!==id)e.target.loadVideoById(c.videoId);else e.target.playVideo()},onStateChange:e=>{if(e.data===3)return;S.playing=e.data===1;if(e.data===0){if(S.repeat){S.player.seekTo(0,true);S.player.playVideo()}else next()}sync()},onError:()=>{S.playing=false;sync();toast('This song cannot be played here')}}})}
  let filling='',ended=false;
@@ -36,7 +44,7 @@
  function next(){const n=S.queue.length;if(!n)return;if(S.shuffle&&n>1){let i;do{i=Math.floor(Math.random()*n)}while(i===S.current);playAt(i)}else if(S.current<n-1)playAt(S.current+1);else{S.playing=false;ended=true;sync();fill()}}
  function toggle(){if(!S.ready){playAt(Math.max(0,S.current));return}if(S.playing)S.player.pauseVideo();else{S.playing=true;S.player.playVideo()}sync()}
  function remove(i){const was=i===S.current;S.queue.splice(i,1);if(i<S.current)S.current--;if(was){if(S.queue.length)playAt(Math.min(i,S.queue.length-1));else{S.current=-1;S.playing=false;S.player?.stopVideo?.()}}persist();draw()}
- function sync(){const t=current(),full=['player','lyrics'].includes(route())&&!!t;$('video').classList.toggle('show',!!t&&(full||S.playing));$('mini').hidden=!t;if(t)$('mini').innerHTML=`<div class="row"><a class="main" href="#player">${pic(t)}<span class="txt"><div>${esc(t.title)}</div><small>${esc(t.artist)}</small></span></a><button class="dots" data-act="toggle" aria-label="Play or pause">${S.playing?'Ⅱ':'▶'}</button></div>`;const b=$('big');if(b)b.textContent=S.playing?'Ⅱ':'▶'}
+ function sync(){const t=current(),full=['player','lyrics'].includes(route())&&!!t;$('video').classList.toggle('show',!!t&&(full||S.playing));$('mini').hidden=!t;paintCover(t);if(t)$('mini').innerHTML=`<div class="row"><a class="main" href="#player">${pic(t)}<span class="txt"><div>${esc(t.title)}</div><small>${esc(t.artist)}</small></span></a><button class="dots" data-act="toggle" aria-label="Play or pause">${S.playing?'Ⅱ':'▶'}</button></div>`;const b=$('big');if(b)b.textContent=S.playing?'Ⅱ':'▶'}
  function paintLyrics(){if($('lyrics-content'))$('lyrics-content').innerHTML=S.html}
 
  function sheet(items){const d=$('sheet');d.innerHTML='';[...items,['Cancel',()=>{}]].forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{d.close();fn()};d.append(b)});d.showModal()}
